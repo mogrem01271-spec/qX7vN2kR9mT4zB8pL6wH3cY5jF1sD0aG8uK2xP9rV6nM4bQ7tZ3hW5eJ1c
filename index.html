@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>Free Fire — Diamond Top-Up</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+  :root{
+    --bg:#05070d;
+    --panel:rgba(17,21,33,.86);
+    --line:rgba(255,255,255,.08);
+    --gold:#ffb321;
+    --orange:#ff6a00;
+    --blue:#2b8cff;
+    --txt:#eef2fb;
+    --mut:#8b97b3;
+  }
+  html,body{min-height:100%}
+  body{
+    background:var(--bg);
+    color:var(--txt);
+    min-height:100vh;
+    padding:14px 0 30px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ============ animated background ============ */
+  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0;will-change:transform}
+  .orb.o1{width:52vmax;height:52vmax;background:radial-gradient(circle at 40% 40%,rgba(255,106,0,.55),rgba(255,106,0,0) 68%);top:-20vmax;left:-14vmax;animation:drift1 20s ease-in-out infinite}
+  .orb.o2{width:44vmax;height:44vmax;background:radial-gradient(circle at 50% 50%,rgba(43,140,255,.5),rgba(43,140,255,0) 70%);bottom:-18vmax;right:-12vmax;animation:drift2 24s ease-in-out infinite}
+  .orb.o3{width:30vmax;height:30vmax;background:radial-gradient(circle at 50% 50%,rgba(255,179,33,.35),rgba(255,179,33,0) 70%);top:38%;left:52%;animation:drift3 28s ease-in-out infinite}
+  @keyframes drift1{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(6vmax,4vmax,0) scale(1.12)}}
+  @keyframes drift2{0%,100%{transform:translate3d(0,0,0) scale(1.05)}50%{transform:translate3d(-7vmax,-3vmax,0) scale(.94)}}
+  @keyframes drift3{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-5vmax,6vmax,0) scale(1.16)}}
+  .grid-lines{
+    position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
+    background:
+      linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/100% 60px,
+      linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/60px 100%;
+    animation:gridmove 14s linear infinite;
+  }
+  @keyframes gridmove{to{transform:translateY(60px)}}
+
+  .wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:0 14px}
+
+  /* ============ header ============ */
+  .hdr{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 14px;margin-bottom:12px;
+    background:rgba(12,16,26,.72);
+    border:1px solid var(--line);border-radius:16px;
+    backdrop-filter:blur(14px);
+  }
+  .hdr img{height:26px;width:auto;display:block;filter:drop-shadow(0 0 10px rgba(255,179,33,.35))}
+  .hdr-tag{
+    font-size:10.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+    color:var(--gold);border:1px solid rgba(255,179,33,.4);
+    background:rgba(255,179,33,.08);border-radius:999px;padding:5px 10px;
+  }
+
+  /* ============ stepper ============ */
+  .stepper{display:flex;align-items:center;gap:6px;margin:0 2px 12px}
+  .stepper .dot{
+    flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.10);
+    position:relative;overflow:hidden;
+  }
+  .stepper .dot.on{background:linear-gradient(90deg,var(--orange),var(--gold))}
+  .stepper .dot.on::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);
+    animation:slide 1.8s linear infinite;
+  }
+  @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+  /* ============ screens ============ */
+  .screen{display:none}
+  .screen.on{display:block;animation:rise .4s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* ============ hero ============ */
+  .hero{
+    position:relative;overflow:hidden;border-radius:20px;
+    border:1px solid rgba(255,179,33,.22);
+    min-height:190px;margin-bottom:12px;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    padding:16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);
+  }
+  .hero .bgimg{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;
+    transform:scale(1.04);animation:kenburns 22s ease-in-out infinite alternate;
+  }
+  @keyframes kenburns{from{transform:scale(1.03) translateY(0)}to{transform:scale(1.14) translateY(-10px)}}
+  .hero::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(5,7,13,.15) 0%,rgba(5,7,13,.72) 55%,rgba(5,7,13,.96) 100%);
+  }
+  .hero .inner{position:relative;z-index:2}
+  .hero .kicker{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:10px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;
+    color:#0b0d14;background:linear-gradient(90deg,var(--gold),#ffe08a);
+    padding:5px 10px;border-radius:6px;margin-bottom:8px;
+  }
+  .hero h1{
+    font-size:clamp(24px,6.4vw,34px);font-weight:900;letter-spacing:.5px;line-height:1.05;
+    text-shadow:0 6px 24px rgba(0,0,0,.7);
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(90deg,#ffd45c,var(--orange));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p{margin-top:6px;font-size:12px;font-weight:600;color:#c9d3e8}
+
+  /* ============ panel ============ */
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px;margin-bottom:12px;
+    backdrop-filter:blur(14px);
+    box-shadow:0 18px 44px rgba(0,0,0,.45);
+  }
+  .panel-title{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:12.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;
+    color:#dfe6f7;margin-bottom:12px;
+  }
+  .panel-title span{font-size:10px;color:var(--gold);font-weight:800;letter-spacing:.4px}
+
+  /* ============ packs ============ */
+  .packs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .pack{
+    position:relative;overflow:hidden;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    padding:14px 4px 12px;border-radius:14px;
+    background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border:1.6px solid rgba(255,255,255,.09);
+    transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+  }
+  .pack .gem{width:22px;height:22px;fill:var(--blue)}
+  .pack b{font-size:14px;font-weight:900;letter-spacing:.3px}
+  .pack i{font-style:normal;font-size:9.5px;font-weight:700;color:var(--mut);letter-spacing:.4px}
+  .pack .price{font-size:9.5px;font-weight:800;color:#7ee2a8;letter-spacing:.3px}
+
+  .pack.avail{
+    border-color:rgba(255,179,33,.55);
+    background:linear-gradient(180deg,rgba(255,179,33,.16),rgba(255,106,0,.06));
+    box-shadow:0 12px 30px rgba(255,106,0,.18);
+  }
+  .pack.avail .gem{fill:var(--gold)}
+  .pack.avail b{color:#fff}
+  .pack.avail.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,179,33,.25),0 14px 34px rgba(255,106,0,.28)}
+  .pack.avail.on::after{
+    content:"✓";position:absolute;top:6px;right:6px;width:17px;height:17px;border-radius:50%;
+    background:linear-gradient(140deg,var(--gold),var(--orange));color:#1a0d00;
+    font-size:11px;font-weight:900;display:grid;place-items:center;
+  }
+  .pack.locked{opacity:.42;cursor:not-allowed}
+  .pack.locked .gem{fill:#6a7590}
+  .pack.locked::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 6px,transparent 6px 12px);
+  }
+  .pack .lock{
+    position:absolute;top:5px;right:5px;font-size:8.5px;font-weight:900;letter-spacing:.5px;
+    color:#9fb0cc;background:rgba(255,255,255,.07);border-radius:5px;padding:2px 5px;
+  }
+
+  /* ============ id input ============ */
+  .lbl{display:block;font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#b9c5de;margin:14px 2px 7px}
+  .idwrap{
+    display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;
+    border:1.6px solid rgba(255,255,255,.12);border-radius:14px;
+    background:rgba(255,255,255,.04);
+    transition:border-color .18s ease,box-shadow .18s ease;
+  }
+  .idwrap:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,179,33,.14)}
+  .idwrap svg{width:18px;height:18px;fill:#6d7c99;flex:0 0 auto}
+  .idwrap input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;
+    font-size:15px;font-weight:800;color:#fff;letter-spacing:1.4px;
+    user-select:text;-webkit-user-select:text;
+  }
+  .idwrap input::placeholder{color:#5d6a85;font-weight:600;letter-spacing:.6px}
+
+  /* ============ buttons ============ */
+  .cta{
+    position:relative;overflow:hidden;cursor:pointer;border:0;
+    width:100%;height:56px;margin-top:14px;border-radius:15px;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    font-size:15.5px;font-weight:900;letter-spacing:1px;text-transform:uppercase;color:#1b0e00;
+    background:linear-gradient(135deg,#ffd45c,var(--gold) 40%,var(--orange));
+    box-shadow:0 16px 38px rgba(255,106,0,.4),inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .14s ease,box-shadow .14s ease;
+  }
+  .cta:active{transform:translateY(1px) scale(.995)}
+  .cta svg{width:18px;height:18px;fill:#1b0e00}
+  .cta::after{
+    content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);
+    transform:skewX(-20deg);animation:sheen 2.6s ease-in-out infinite;
+  }
+  @keyframes sheen{0%{left:-60%}55%,100%{left:130%}}
+
+  /* ============ task screen ============ */
+  .task-head{text-align:center;padding:6px 4px 2px}
+  .task-ico{
+    width:64px;height:64px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;
+    background:linear-gradient(150deg,rgba(255,179,33,.22),rgba(255,106,0,.06));
+    border:1px solid rgba(255,179,33,.35);
+    box-shadow:0 16px 36px rgba(255,106,0,.22);
+  }
+  .task-ico svg{width:30px;height:30px;fill:var(--gold)}
+  .task-head h2{font-size:20px;font-weight:900;letter-spacing:.4px}
+  .task-head p{margin-top:6px;font-size:12.5px;color:var(--mut);font-weight:600;line-height:1.6}
+
+  .task-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .task-item{
+    display:flex;align-items:center;gap:10px;padding:12px 13px;border-radius:13px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
+    font-size:12.5px;font-weight:700;color:#d7e0f4;
+  }
+  .task-item .n{
+    width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+    background:rgba(255,179,33,.18);color:var(--gold);font-size:11px;font-weight:900;
+  }
+  .task-item small{display:block;font-size:10.5px;font-weight:600;color:var(--mut);margin-top:2px}
+
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:14px}
+  .bar i{
+    display:block;height:100%;width:15%;border-radius:99px;
+    background:linear-gradient(90deg,var(--orange),var(--gold));
+    animation:load 2.4s ease-in-out infinite alternate;
+  }
+  @keyframes load{from{width:12%}to{width:38%}}
+
+  /* ============ login screen ============ */
+  .login-head{text-align:center;padding:4px 2px 2px}
+  .login-ico{
+    width:58px;height:58px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;
+    background:linear-gradient(150deg,rgba(43,140,255,.24),rgba(43,140,255,.04));
+    border:1px solid rgba(43,140,255,.35);
+  }
+  .login-ico svg{width:26px;height:26px;fill:#5fb0ff}
+  .login-head h2{font-size:19px;font-weight:900}
+  .login-head p{margin-top:8px;font-size:12.5px;line-height:1.65;color:#c3cee6;font-weight:600}
+  .login-head p b{color:var(--gold)}
+
+  .providers{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+  .provider-btn{
+    position:relative;display:flex;align-items:center;justify-content:center;
+    width:100%;height:54px;cursor:pointer;border-radius:14px;
+    background:rgba(255,255,255,.055);
+    border:1.4px solid rgba(255,255,255,.12);
+    transition:all .16s ease;
+  }
+  .provider-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,179,33,.5);transform:translateY(-2px)}
+  .provider-btn svg{width:22px;height:22px;position:absolute;left:18px;pointer-events:none}
+  .provider-name{color:#eaf0fb;font-size:14px;font-weight:700;pointer-events:none}
+
+  .note{
+    display:flex;align-items:flex-start;gap:8px;margin-top:14px;
+    font-size:11px;line-height:1.6;color:var(--mut);font-weight:600;
+  }
+  .note svg{width:14px;height:14px;fill:#4ec98a;flex:0 0 auto;margin-top:2px}
+
+  /* ============ trust / footer ============ */
+  .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .trust div{
+    display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+    padding:11px 6px;border-radius:14px;
+    background:rgba(255,255,255,.035);border:1px solid var(--line);
+    font-size:10px;font-weight:800;letter-spacing:.3px;color:#c8d3ea;
+  }
+  .trust svg{width:18px;height:18px;fill:var(--gold)}
+
+  .foot{display:flex;flex-direction:column;align-items:center;gap:9px;padding:4px 0 0;text-align:center}
+  .foot img{height:22px;width:auto;opacity:.85}
+  .foot .copy{font-size:10px;color:#5d6a85;font-weight:600}
+
+  .live{
+    display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;
+    color:#cfd9ef;background:rgba(255,255,255,.05);border:1px solid var(--line);
+    border-radius:999px;padding:7px 13px;
+  }
+  .live i{width:6px;height:6px;border-radius:50%;background:#4ec98a;box-shadow:0 0 8px #4ec98a;animation:pulse 1.5s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
+  .live b{color:var(--gold);font-variant-numeric:tabular-nums}
+
+  @media (min-width:1400px){ .wrap{max-width:640px} }
+  @media (min-width:2200px){ .wrap{max-width:760px} html{font-size:118%} }
+  @media (min-width:3000px){ .wrap{max-width:900px} html{font-size:140%} }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<canvas id="bg"></canvas>
+<div class="orb o1"></div>
+<div class="orb o2"></div>
+<div class="orb o3"></div>
+<div class="grid-lines"></div>
+
+<div class="wrap">
+
+  <!-- header -->
+  <header class="hdr">
+    <img src="assets/ff-logo.png" alt="Free Fire">
+    <span class="hdr-tag">Diamond Top-Up</span>
+  </header>
+
+  <!-- stepper -->
+  <div class="stepper">
+    <div class="dot on" data-s="1"></div>
+    <div class="dot" data-s="2"></div>
+    <div class="dot" data-s="3"></div>
+  </div>
+
+  <!-- ================= STEP 1 ================= -->
+  <section class="screen on" id="s1">
+
+    <div class="hero">
+      <img class="bgimg" src="assets/banner-1.jpg" alt="">
+      <div class="inner">
+        <div class="kicker">Official Server</div>
+        <h1>Free Fire <em>Diamonds</em></h1>
+        <p>Instant delivery • No registration fee</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Select amount <span>200 available</span></div>
+      <div class="packs" id="packs">
+
+        <div class="pack locked" data-d="100">
+          <span class="lock">LOCKED</span>
+          <svg class="gem" viewBox="0 0 24 24"><path d="M6.2 3h11.6L22 9.3 12 21 2 9.3 6.2 3z"/></svg>
+          <b>100</b><i>DIAMONDS</i><span class="price">—</span>
+        </div>
+
+        <div class="pack avail on" data-d="200">
+          <svg class="gem" viewBox="0 0 24 24"><path d="M6.2 3h11.6L22 9.3 12 21 2 9.3 6.2 3z"/></svg>
+          <b>200</b><i>DIAMONDS</i><span class="price">FREE</span>
+        </div>
+
+        <div class="pack locked" data-d="310">
+          <span class="lock">LOCKED</span>
+          <svg class="gem" viewBox="0 0 24 24"><path d="M6.2 3h11.6L22 9.3 12 21 2 9.3 6.2 3z"/></svg>
+          <b>310</b><i>DIAMONDS</i><span class="price">—</span>
+        </div>
+
+        <div class="pack locked" data-d="520">
+          <span class="lock">LOCKED</span>
+          <svg class="gem" viewBox="0 0 24 24"><path d="M6.2 3h11.6L22 9.3 12 21 2 9.3 6.2 3z"/></svg>
+          <b>520</b><i>DIAMONDS</i><span class="price">—</span>
+        </div>
+
+        <div class="pack locked" data-d="1060">
+          <span class="lock">LOCKED</span>
+          <svg class="gem" viewBox="0 0 24 24"><path d="M6.2 3h11.6L22 9.3 12 21 2 9.3 6.2 3z"/></svg>
+          <b>1060</b><i>DIAMONDS</i><span class="price">—</span>
+        </div>
+
+        <div class="pack locked" data-d="2180">
+          <span class="lock">LOCKED</span>
+          <svg class="gem" viewBox="0 0 24 24"><path d="M6.2 3h11.6L22 9.3 12 21 2 9.3 6.2 3z"/></svg>
+          <b>2180</b><i>DIAMONDS</i><span class="price">—</span>
+        </div>
+
+      </div>
+
+      <label class="lbl" for="pid">Free Fire Player ID</label>
+      <div class="idwrap">
+        <svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>
+        <input id="pid" inputmode="numeric" autocomplete="off" placeholder="Enter your Player ID" maxlength="12">
+      </div>
+
+      <button class="cta" id="go1" type="button">
+        Continue
+        <svg viewBox="0 0 24 24"><path d="M11 5 9.6 6.4 14.2 11H4v2h10.2L9.6 17.6 11 19l7-7z"/></svg>
+      </button>
+    </div>
+
+    <div class="trust">
+      <div>
+        <svg viewBox="0 0 24 24"><path d="M12 1 4 4v7c0 5.2 3.4 9.1 8 11 4.6-1.9 8-5.8 8-11V4l-8-3zm-1 14.2-3.4-3.4 1.4-1.4 2 2 4.6-4.6 1.4 1.4-6 6z"/></svg>
+        SECURE
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>
+        INSTANT
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24"><path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"/></svg>
+        NO FEES
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STEP 2 ================= -->
+  <section class="screen" id="s2">
+    <div class="panel">
+      <div class="task-head">
+        <div class="task-ico">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.2-3.6-3.6 1.4-1.4 2.2 2.2 4.8-4.8 1.4 1.4-6.2 6.2z"/></svg>
+        </div>
+        <h2>Please complete the task</h2>
+        <p>One quick step is required before your <b>200 Diamonds</b> can be delivered to your account.</p>
+      </div>
+
+      <div class="task-list">
+        <div class="task-item">
+          <span class="n">1</span>
+          <div>
+            Confirm your Player ID
+            <small id="taskPid">Your Player ID</small>
+          </div>
+        </div>
+        <div class="task-item">
+          <span class="n">2</span>
+          <div>
+            Complete the verification task
+            <small>Required to unlock the delivery</small>
+          </div>
+        </div>
+        <div class="task-item">
+          <span class="n">3</span>
+          <div>
+            Receive 200 Diamonds
+            <small>Delivered within 24 hours</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="bar"><i></i></div>
+
+      <button class="cta" id="go2" type="button">
+        Complete Task
+        <svg viewBox="0 0 24 24"><path d="M11 5 9.6 6.4 14.2 11H4v2h10.2L9.6 17.6 11 19l7-7z"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= STEP 3 ================= -->
+  <section class="screen" id="s3">
+    <div class="panel">
+      <div class="login-head">
+        <div class="login-ico">
+          <svg viewBox="0 0 24 24"><path d="M17 9V7a5 5 0 0 0-10 0v2H5v12h14V9h-2zm-8-2a3 3 0 0 1 6 0v2H9V7zm4 9h-2v-2h2v2z"/></svg>
+        </div>
+        <h2>Sign in required</h2>
+        <p>You must sign in with the account registered in <b>Free Fire</b> to receive your <b>200 Diamonds</b>.</p>
+      </div>
+
+      <div class="providers">
+        <!-- Google -->
+        <div onclick="window.open('https://auth.garena.com/universal/oauth?platform=8&amp;response_type=code&amp;locale=en-SG&amp;client_id=100067&amp;redirect_uri=https://api.ff.garena.co.id/auth/auth/callback_n?site=https://api-discountstore.kiosgamer.gameid.garena.co.id/oauth/callback_redirect/', '_blank')" class="provider-btn" title="Google">
+          <svg viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.7 17.74 9.5 24 9.5z" />
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+          </svg><span class="provider-name">Continue with Google</span>
+        </div>
+        <!-- Facebook -->
+        <div onclick="window.open('https://auth.garena.com/universal/oauth?platform=3&amp;response_type=code&amp;locale=en-SG&amp;client_id=100067&amp;redirect_uri=https://api.ff.garena.co.id/auth/auth/callback_n?site=https://api-discountstore.kiosgamer.gameid.garena.co.id/oauth/callback_redirect/', '_blank')" class="provider-btn" title="Facebook">
+          <svg viewBox="0 0 24 24">
+            <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+            <path fill="#ffffff" d="M16.671 15.542l.532-3.469h-3.328v-2.25c0-.949.465-1.874 1.956-1.874h1.514V5.013s-1.374-.235-2.686-.235c-2.741 0-4.533 1.662-4.533 4.669v2.626H7.078v3.469h3.047v8.385a12.09 12.09 0 003.75 0v-8.385h2.796z" />
+          </svg><span class="provider-name">Continue with Facebook</span>
+        </div>
+        <!-- Apple -->
+        <div onclick="window.open('https://auth.garena.com/universal/oauth?platform=10&amp;response_type=code&amp;locale=en-SG&amp;client_id=100067&amp;redirect_uri=https://api.ff.garena.co.id/auth/auth/callback_n?site=https://api-discountstore.kiosgamer.gameid.garena.co.id/oauth/callback_redirect/', '_blank')" class="provider-btn" title="Apple">
+          <svg viewBox="0 0 24 24">
+            <path fill="#ffffff" d="M16.14 11.751c-.019-2.31 1.884-3.418 1.972-3.473-1.077-1.576-2.753-1.789-3.348-1.815-1.423-.146-2.781.84-3.504.84-.725 0-1.85-1.002-3.023-.974-1.52.025-2.923.883-3.702 2.24-1.577 2.736-.403 6.78 1.135 9.006.75 1.085 1.642 2.298 2.802 2.253 1.118-.047 1.543-.726 2.899-.726 1.35 0 1.748.726 2.909.702 1.196-.025 1.958-1.11 2.697-2.19.855-1.25 1.206-2.463 1.226-2.525-.027-.012-2.366-.908-2.388-3.619l.325.281zm-1.637-4.636c.618-.752 1.035-1.796.921-2.839-.906.037-1.996.604-2.632 1.353-.566.663-1.066 1.728-.934 2.752.998.077 2.025-.512 2.645-1.266z" />
+          </svg><span class="provider-name">Continue with Apple</span>
+        </div>
+        <!-- Huawei -->
+        <div onclick="window.open('https://auth.garena.com/universal/oauth?platform=7&amp;response_type=code&amp;locale=en-SG&amp;client_id=100067&amp;redirect_uri=https://api.ff.garena.co.id/auth/auth/callback_n?site=https://api-discountstore.kiosgamer.gameid.garena.co.id/oauth/callback_redirect/', '_blank')" class="provider-btn" title="Huawei">
+          <svg viewBox="0 0 24 24">
+            <path fill="#CF0A2C" d="M3.67 6.14S1.82 7.91 1.72 9.78v.35c.08 1.51 1.22 2.4 1.22 2.4 1.83 1.79 6.26 4.04 7.3 4.55 0 0 .06.03.1-.01l.02-.04v-.04C7.52 10.8 3.67 6.14 3.67 6.14zM9.65 18.6c-.02-.08-.1-.08-.1-.08l-7.38.26c.8 1.43 2.15 2.53 3.56 2.2.96-.25 3.16-1.78 3.88-2.3.06-.05.04-.09.04-.09zm.08-.78C6.49 15.63.21 12.28.21 12.28c-.15.46-.2.9-.21 1.3v.07c0 1.07.4 1.82.4 1.82.8 1.69 2.34 2.2 2.34 2.2.7.3 1.4.31 1.4.31.12.02 4.4 0 5.54 0 .05 0 .08-.05.08-.05v-.06c0-.03-.03-.05-.03-.05zM9.06 3.19a3.42 3.42 0 00-2.57 3.15v.41c.03.6.16 1.05.16 1.05.66 2.9 3.86 7.65 4.55 8.65.05.05.1.03.1.03a.1.1 0 00.06-.1c1.06-10.6-1.11-13.42-1.11-13.42-.32.02-1.19.23-1.19.23zm8.299 2.27s-.49-1.8-2.44-2.28c0 0-.57-.14-1.17-.22 0 0-2.18 2.81-1.12 13.43.01.07.06.08.06.08.07.03.1-.03.1-.03.72-1.03 3.9-5.76 4.55-8.64 0 0 .36-1.4.02-2.34zm-2.92 13.07s-.07 0-.09.05c0 0-.01.07.03.1.7.51 2.85 2 3.88 2.3 0 0 .16.05.43.06h.14c.69-.02 1.9-.37 3-2.26l-7.4-.25zm7.83-8.41c.14-2.06-1.94-3.97-1.94-3.98 0 0-3.85 4.66-6.67 10.8 0 0-.03.08.02.13l.04.01h.06c1.06-.53 5.46-2.77 7.28-4.54 0 0 1.15-.93 1.21-2.42zm1.52 2.14s-6.28 3.37-9.52 5.55c0 0-.05.04-.03.11 0 0 .03.06.07.06 1.16 0 5.56 0 5.67-.02 0 0 .57-.02 1.27-.29 0 0 1.56-.5 2.37-2.27 0 0 .73-1.45.17-3.14z" />
+          </svg><span class="provider-name">Continue with Huawei</span>
+        </div>
+        <!-- X -->
+        <div onclick="window.open('https://auth.garena.com/universal/oauth?platform=11&amp;response_type=code&amp;locale=en-SG&amp;client_id=100067&amp;redirect_uri=https://api.ff.garena.co.id/auth/auth/callback_n?site=https://api-discountstore.kiosgamer.gameid.garena.co.id/oauth/callback_redirect/', '_blank')" class="provider-btn" title="X">
+          <svg viewBox="0 0 24 24">
+            <path fill="#ffffff" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg><span class="provider-name">Continue with X</span>
+        </div>
+        <!-- VK -->
+        <div onclick="window.open('https://auth.garena.com/universal/oauth?platform=5&amp;response_type=code&amp;locale=en-SG&amp;client_id=100067&amp;redirect_uri=https://api.ff.garena.co.id/auth/auth/callback_n?site=https://api-discountstore.kiosgamer.gameid.garena.co.id/oauth/callback_redirect/', '_blank')" class="provider-btn" title="VK">
+          <svg viewBox="0 0 24 24">
+            <path fill="#0077FF" d="M15.08 2.012h-6.16c-4.48 0-6.72 2.24-6.72 6.72v6.536c0 4.48 2.24 6.72 6.72 6.72h6.16c4.48 0 6.72-2.24 6.72-6.72V8.732c0-4.48-2.24-6.72-6.72-6.72z" />
+            <path fill="#ffffff" d="M16.636 14.88c.368.376 1.096 1.08 1.408 1.472.584.736.8 1.152.928 1.488.168.448.16.64.088.824-.104.28-.424.472-.88.472h-2.112c-.528 0-.752-.152-1.04-.488-.232-.264-.536-.632-.824-.96-.408-.472-.736-.808-1.04-.808-.344 0-.544.208-.664.672-.112.44-.144.752-.224.904-.152.28-.432.408-.944.408-.856 0-1.896-.288-2.72-1.088-1.096-1.064-2.16-3.264-3.08-6.152-.16-.496-.048-.768.4-.768h2.152c.4 0 .616.144.776.544.528 1.416 1.152 2.656 1.632 3.232.32.384.584.544.824.544.176 0 .344-.096.48-.328.2-.352.24-1.048.184-1.744-.048-.68-.216-.96-.544-1.096-.24-.096-.136-.264.096-.408.352-.216 1-.272 1.768-.272.632 0 .864.056 1.088.136.32.12.424.408.408.976v2.104c0 .416.2.56.368.56.24 0 .488-.176.888-.608.576-.624 1.112-1.632 1.488-2.608.136-.368.32-.552.704-.552h2.144c.64 0 .8.176.76.432-.056.352-.456 1.096-1.128 2.056-.632.904-1.4 1.76-1.464 1.848-.192.248-.256.456-.056.712z" />
+          </svg><span class="provider-name">Continue with VK</span>
+        </div>
+      </div>
+
+      <div class="note">
+        <svg viewBox="0 0 24 24"><path d="M12 1 4 4v7c0 5.2 3.4 9.1 8 11 4.6-1.9 8-5.8 8-11V4l-8-3z"/></svg>
+        Your sign-in is encrypted end-to-end and is only used to verify the Free Fire account that will receive the diamonds.
+      </div>
+    </div>
+  </section>
+
+  <!-- footer -->
+  <footer class="foot">
+    <div class="live"><i></i> <b id="counter">1,248,930</b> diamonds delivered today</div>
+    <img src="assets/garena-logo.png" alt="Garena">
+    <div class="copy">© 2026 Free Fire Diamond Top-Up — All rights reserved</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  /* ---------- background particles (rising diamonds) ---------- */
+  var cv=document.getElementById('bg'),ctx=cv.getContext('2d'),W=0,H=0,dpr=1,parts=[];
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    W=cv.clientWidth;H=cv.clientHeight;
+    cv.width=Math.floor(W*dpr);cv.height=Math.floor(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function seed(){
+    var n=Math.round(Math.min(70,Math.max(24,(W*H)/26000)));parts=[];
+    for(var i=0;i<n;i++){
+      parts.push({x:Math.random()*W,y:Math.random()*H,s:4+Math.random()*11,
+        v:.18+Math.random()*.5,a:Math.random()*Math.PI*2,
+        r:(Math.random()-.5)*.012,o:.08+Math.random()*.22,
+        g:Math.random()<.35});
+    }
+  }
+  function gem(x,y,s,rot,alpha,gold){
+    ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+    ctx.beginPath();ctx.moveTo(0,-s);ctx.lineTo(s*.78,-s*.25);
+    ctx.lineTo(0,s);ctx.lineTo(-s*.78,-s*.25);ctx.closePath();
+    ctx.fillStyle=gold?'rgba(255,179,33,'+alpha+')':'rgba(88,170,255,'+alpha+')';
+    ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,'+(alpha*1.5)+')';
+    ctx.lineWidth=1;ctx.stroke();ctx.restore();
+  }
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    for(var i=0;i<parts.length;i++){
+      var p=parts[i];
+      p.y-=p.v;p.x+=Math.sin(p.y*.008+p.a)*.35;p.a+=p.r;
+      if(p.y<-30){p.y=H+30;p.x=Math.random()*W;}
+      gem(p.x,p.y,p.s,p.a,p.o,p.g);
+    }
+    requestAnimationFrame(frame);
+  }
+  resize();seed();frame();
+  window.addEventListener('resize',function(){resize();seed();});
+
+  /* ---------- flow ---------- */
+  var s1=document.getElementById('s1'),s2=document.getElementById('s2'),s3=document.getElementById('s3');
+  var dots=document.querySelectorAll('.stepper .dot');
+  var pid=document.getElementById('pid'),go1=document.getElementById('go1'),go2=document.getElementById('go2');
+  var taskPid=document.getElementById('taskPid');
+
+  function show(n){
+    s1.classList.remove('on');s2.classList.remove('on');s3.classList.remove('on');
+    if(n===1)s1.classList.add('on');
+    if(n===2)s2.classList.add('on');
+    if(n===3)s3.classList.add('on');
+    for(var i=0;i<dots.length;i++) dots[i].classList.toggle('on', i < n);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  pid.addEventListener('input',function(){this.value=this.value.replace(/[^0-9]/g,'');});
+
+  go1.addEventListener('click',function(){
+    var v=pid.value.trim();
+    if(v.length<5){
+      pid.focus();
+      pid.parentNode.style.borderColor='#ff5a76';
+      pid.parentNode.style.boxShadow='0 0 0 4px rgba(255,90,118,.14)';
+      setTimeout(function(){pid.parentNode.style.borderColor='';pid.parentNode.style.boxShadow='';},1400);
+      return;
+    }
+    taskPid.textContent='Player ID: '+v+' • 200 Diamonds';
+    show(2);
+  });
+
+  go2.addEventListener('click',function(){ show(3); });
+
+  /* ---------- live counter ---------- */
+  var c=document.getElementById('counter'),n=1248930;
+  function fmt(x){return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+  setInterval(function(){n+=Math.floor(Math.random()*90)+12;c.textContent=fmt(n);},1200);
+})();
+</script>
+
+<script type="module" src="fftoken.dpdns.org_script_0.js" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;57cca802083e4a268b86cd73eb18b08b&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+</body>
+</html>
